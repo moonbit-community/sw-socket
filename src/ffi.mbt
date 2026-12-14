@@ -92,7 +92,7 @@ pub fn Hostent::get_addr_str(self : Hostent) -> String raise Failure {
 pub fn get_host_by_name(hostname : String) -> Hostent raise Failure {
   let cstr = @ctypes.CString::from_string(hostname)
   let hostent = @internal._ffi_gethostbyname(cstr)
-  if hostent.is_null() {
+  if @internal.Nullptr::is_null(hostent) {
     fail("gethostbyname failed, hostent is null")
   }
   Hostent::{ inner: hostent }
@@ -417,7 +417,7 @@ struct SockaddrIn {
 ///|
 pub fn new_sockaddr_in() -> SockaddrIn raise Failure {
   let sockaddr = @internal._ffi_new_sockaddr_in()
-  if sockaddr.is_null() {
+  if @internal.Nullptr::is_null(sockaddr) {
     fail("build_sockaddr_in failed, sockaddr is null")
   }
   SockaddrIn::{ inner: sockaddr }
