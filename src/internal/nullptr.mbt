@@ -1,4 +1,4 @@
 ///|
 pub trait Nullptr {
-  is_null(Self) -> Bool
+  fn is_null(Self) -> Bool
 }

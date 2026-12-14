@@ -1,6 +1,6 @@
 ///|
 fn build_request_bytes(hostname : String, path : String) -> String {
-  let request = StringBuilder::new()
+  let request = StringBuilder::StringBuilder()
   let newline = "\r\n"
   let request = request
     ..write_string("GET \{path} HTTP/1.0")
@@ -37,8 +37,8 @@ fn wrapped_main() -> Unit raise Failure {
     if resp.is_empty() {
       break
     }
-    let buffer = @buffer.new(size_hint=resp.length() + 1)
-    buffer.write_bytes(Bytes::from_array(resp))
+    let buffer = Buffer(capacity=resp.length() + 1)
+    buffer.write_bytesview(Bytes::from_array(resp))
     buffer.write_byte(0) // add null terminator
     println(@ctypes.CString::from_bytes(buffer.to_bytes()).to_string())
   }
