@@ -17,23 +17,26 @@ pub fn CString::from_bytes(bytes : Bytes) -> CString raise Failure {
 
 ///|
 pub fn CString::from_string(string : String) -> CString {
-  let size_hint = string.length() * 4 // MoonBit String is UTF-16, so 4 bytes per char max
-  let buf = @buffer.new(size_hint~)
-  @encoding.encode_to(string, buf, encoding=UTF8)
-  let bytes = buf.to_bytes()
-  CString(bytes)
+  CString(@utf8.encode(string))
 }
 
 ///|
 pub fn CString::to_string(self : CString) -> String raise Failure {
   let CString(inner) = self
-  (try? @encoding.decode(inner, encoding=UTF8))
-  .map_err(fn(err) { Failure::Failure("Failed to decode CString: \{err}") })
-  .unwrap_or_error()
+  @utf8.decode(inner) catch {
+    _ => fail("Failed to decode CString as UTF-8")
+  }
 }
 
 ///|
 pub fn CString::strlen(self : CString) -> UInt64 {
   let CString(inner) = self
   _ffi_strlen(inner)
+}
+
+///|
+test "CString encodes UTF-8 without a byte order mark" {
+  let value = CString::from_string("aé")
+  assert_eq(value.as_bytes(), b"a\xc3\xa9")
+  assert_eq(value.to_string(), "aé")
 }

@@ -3,7 +3,7 @@ fn wrapped_main() -> Unit raise Failure {
   let server_socket = @sw_socket.new_socket(AF_INET, SOCK_DGRAM)
   let server_addr = server_socket.bind("0.0.0.0", 18080)
   println(
-    "[*] Listening on \{server_addr.get_addr_str!()}:\{server_addr.get_port()}",
+    "[*] Listening on \{server_addr.get_addr_str()}:\{server_addr.get_port()}",
   )
   while true {
     let (resp_msg_bytes, client_addr) = server_socket.recv_from(1024)
@@ -18,10 +18,7 @@ fn wrapped_main() -> Unit raise Failure {
 
 ///|
 fn main {
-  (try? wrapped_main())
-  .map_err(fn(e) {
-    println("Error: \{e}")
-    e
-  })
-  .unwrap()
+  wrapped_main() catch {
+    e => abort("Error: \{e}")
+  }
 }

@@ -92,28 +92,28 @@ pub fn Hostent::get_addr_str(self : Hostent) -> String raise Failure {
 pub fn get_host_by_name(hostname : String) -> Hostent raise Failure {
   let cstr = @ctypes.CString::from_string(hostname)
   let hostent = @internal._ffi_gethostbyname(cstr)
-  if hostent.is_null() {
+  if @internal.Nullptr::is_null(hostent) {
     fail("gethostbyname failed, hostent is null")
   }
-  Hostent::{ inner: hostent }
+  Hostent::{ inner: hostent, }
 }
 
 ///|
-pub fn Hostent::get_addr(self : Hostent) -> UInt {
+pub fn Hostent::get_addr(self : Hostent) -> UInt32 {
   @internal._ffi_hostent_get_addr(self.inner)
 }
 
 ///|
 struct Socket {
   domain : AddrFamily
-  inner : Int
+  inner : Int32
 }
 
 ///|
 pub fn new_socket(
   domain : AddrFamily,
   type_ : SocketType,
-  protocol? : IpProtocol? = None,
+  protocol~ : IpProtocol? = None,
 ) -> Socket raise Failure {
   let protocol = match (protocol, type_) {
     (Some(p), _) => p
@@ -133,7 +133,7 @@ pub fn new_socket(
     }
     fail("socket failed: \{fd}")
   }
-  Socket::{ domain, inner: fd }
+  Socket::{ domain, inner: fd, }
 }
 
 ///|
@@ -214,7 +214,7 @@ pub fn Socket::bind(
 }
 
 ///|
-pub fn Socket::listen(self : Socket, backlog : Int) -> Unit raise Failure {
+pub fn Socket::listen(self : Socket, backlog : Int32) -> Unit raise Failure {
   let result = @internal._ffi_listen(self.inner, backlog)
   if result < 0 {
     let err_str = if result == -1 {
@@ -244,28 +244,28 @@ pub fn Socket::accept(self : Socket) -> (Socket, SockaddrIn) raise Failure {
     self.close()
     fail(err_str)
   }
-  (Socket::{ domain: self.domain, inner: fd }, addr)
+  (Socket::{ domain: self.domain, inner: fd, }, addr)
 }
 
 ///|
 trait Sendable {
-  send(Self, socket : Socket, flags : Int) -> Int64 raise Failure
+  fn send(Self, socket : Socket, flags : Int32) -> Int64 raise Failure
 }
 
 ///|
-pub impl Sendable for FixedArray[Byte] with send(
+pub impl Sendable for FixedArray[Byte] with fn send(
   self : FixedArray[Byte],
   socket : Socket,
-  flags : Int,
+  flags : Int32,
 ) -> Int64 raise Failure {
   @internal._ffi_send_byte_array(socket.inner, self, flags)
 }
 
 ///|
-pub impl Sendable for Bytes with send(
+pub impl Sendable for Bytes with fn send(
   self : Bytes,
   socket : Socket,
-  flags : Int,
+  flags : Int32,
 ) -> Int64 raise Failure {
   @internal._ffi_send_bytes(socket.inner, self, flags)
 }
@@ -274,7 +274,7 @@ pub impl Sendable for Bytes with send(
 pub fn[Sendable : Sendable] Socket::send(
   self : Socket,
   sendable : Sendable,
-  flags? : Int = 0,
+  flags~ : Int32 = 0,
 ) -> Int64 raise Failure {
   let result = sendable.send(self, flags)
   if result < 0 {
@@ -293,24 +293,24 @@ pub fn[Sendable : Sendable] Socket::send(
 
 ///|
 trait SendToAble {
-  send_to(Self, socket : Socket, flags : Int, addr : SockaddrIn) -> Int64 raise Failure
+  fn send_to(Self, socket : Socket, flags : Int32, addr : SockaddrIn) -> Int64 raise Failure
 }
 
 ///|
-pub impl SendToAble for FixedArray[Byte] with send_to(
+pub impl SendToAble for FixedArray[Byte] with fn send_to(
   self : FixedArray[Byte],
   socket : Socket,
-  flags : Int,
+  flags : Int32,
   addr : SockaddrIn,
 ) -> Int64 raise Failure {
   @internal._ffi_sendto_byte_array(socket.inner, self, flags, addr.inner)
 }
 
 ///|
-pub impl SendToAble for Bytes with send_to(
+pub impl SendToAble for Bytes with fn send_to(
   self : Bytes,
   socket : Socket,
-  flags : Int,
+  flags : Int32,
   addr : SockaddrIn,
 ) -> Int64 raise Failure {
   @internal._ffi_sendto_bytes(socket.inner, self, flags, addr.inner)
@@ -321,7 +321,7 @@ pub fn[S : SendToAble] Socket::send_to(
   self : Socket,
   sendable : S,
   addr : SockaddrIn,
-  flags? : Int = 0x800, // MSG_CONFIRM
+  flags~ : Int32 = 0x800, // MSG_CONFIRM
 ) -> Int64 raise Failure {
   let result = sendable.send_to(self, flags, addr)
   if result < 0 {
@@ -342,7 +342,7 @@ pub fn[S : SendToAble] Socket::send_to(
 pub fn Socket::recv_buffer(
   self : Socket,
   buf : FixedArray[Byte],
-  flags? : Int = 0,
+  flags~ : Int32 = 0,
 ) -> Int64 raise Failure {
   let result = @internal._ffi_recv(self.inner, buf, flags)
   if result < 0 {
@@ -362,7 +362,7 @@ pub fn Socket::recv_buffer(
 ///|
 pub fn Socket::recv(
   self : Socket,
-  buf_size : Int,
+  buf_size : Int32,
 ) -> FixedArray[Byte] raise Failure {
   guard buf_size > 0 else { fail("recv: buf_size must be greater than 0") }
   let mut buf : FixedArray[Byte] = FixedArray::make(buf_size, (0).to_byte())
@@ -377,7 +377,7 @@ pub fn Socket::recv(
 pub fn Socket::recv_from_buffer(
   self : Socket,
   buf : FixedArray[Byte],
-  flags? : Int = 0x100, // MSG_WAITALL
+  flags~ : Int32 = 0x100, // MSG_WAITALL
 ) -> (Int64, SockaddrIn) raise Failure {
   let addr = new_sockaddr_in()
   let result = @internal._ffi_recvfrom(self.inner, buf, flags, addr.inner)
@@ -398,7 +398,7 @@ pub fn Socket::recv_from_buffer(
 ///|
 pub fn Socket::recv_from(
   self : Socket,
-  buf_size : Int,
+  buf_size : Int32,
 ) -> (FixedArray[Byte], SockaddrIn) raise Failure {
   guard buf_size > 0 else { fail("recv_from: buf_size must be greater than 0") }
   let mut buf : FixedArray[Byte] = FixedArray::make(buf_size, 0)
@@ -417,10 +417,10 @@ struct SockaddrIn {
 ///|
 pub fn new_sockaddr_in() -> SockaddrIn raise Failure {
   let sockaddr = @internal._ffi_new_sockaddr_in()
-  if sockaddr.is_null() {
+  if @internal.Nullptr::is_null(sockaddr) {
     fail("build_sockaddr_in failed, sockaddr is null")
   }
-  SockaddrIn::{ inner: sockaddr }
+  SockaddrIn::{ inner: sockaddr, }
 }
 
 ///|
@@ -434,12 +434,12 @@ pub fn SockaddrIn::set_family(self : SockaddrIn, family : AddrFamily) -> Unit {
 }
 
 ///|
-pub fn SockaddrIn::get_addr(self : SockaddrIn) -> UInt {
+pub fn SockaddrIn::get_addr(self : SockaddrIn) -> UInt32 {
   @internal._ffi_sockaddr_in_get_addr(self.inner)
 }
 
 ///|
-pub fn SockaddrIn::set_addr(self : SockaddrIn, addr : UInt) -> Unit {
+pub fn SockaddrIn::set_addr(self : SockaddrIn, addr : UInt32) -> Unit {
   @internal._ffi_sockaddr_in_set_addr(self.inner, addr)
 }
 

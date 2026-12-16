@@ -16,7 +16,7 @@ pub(all) enum AddrFamily {
 }
 
 type Hostent
-pub fn Hostent::get_addr(Self) -> UInt
+pub fn Hostent::get_addr(Self) -> UInt32
 pub fn Hostent::get_addr_str(Self) -> String raise Failure
 
 pub(all) enum IpProtocol {
@@ -26,11 +26,11 @@ pub(all) enum IpProtocol {
 }
 
 type SockaddrIn
-pub fn SockaddrIn::get_addr(Self) -> UInt
+pub fn SockaddrIn::get_addr(Self) -> UInt32
 pub fn SockaddrIn::get_addr_str(Self) -> String raise Failure
 pub fn SockaddrIn::get_family(Self) -> AddrFamily raise Failure
 pub fn SockaddrIn::get_port(Self) -> UInt16
-pub fn SockaddrIn::set_addr(Self, UInt) -> Unit
+pub fn SockaddrIn::set_addr(Self, UInt32) -> Unit
 pub fn SockaddrIn::set_addr_str(Self, String) -> Unit raise Failure
 pub fn SockaddrIn::set_family(Self, AddrFamily) -> Unit
 pub fn SockaddrIn::set_port(Self, UInt16) -> Unit
@@ -42,13 +42,13 @@ pub fn Socket::bind_addr(Self, SockaddrIn) -> Unit raise Failure
 pub fn Socket::close(Self) -> Unit raise Failure
 pub fn Socket::connect(Self, Hostent, UInt16) -> SockaddrIn raise Failure
 pub fn Socket::connect_addr(Self, SockaddrIn) -> Unit raise Failure
-pub fn Socket::listen(Self, Int) -> Unit raise Failure
-pub fn Socket::recv(Self, Int) -> FixedArray[Byte] raise Failure
-pub fn Socket::recv_buffer(Self, FixedArray[Byte], flags? : Int) -> Int64 raise Failure
-pub fn Socket::recv_from(Self, Int) -> (FixedArray[Byte], SockaddrIn) raise Failure
-pub fn Socket::recv_from_buffer(Self, FixedArray[Byte], flags? : Int) -> (Int64, SockaddrIn) raise Failure
-pub fn[Sendable : Sendable] Socket::send(Self, Sendable, flags? : Int) -> Int64 raise Failure
-pub fn[S : SendToAble] Socket::send_to(Self, S, SockaddrIn, flags? : Int) -> Int64 raise Failure
+pub fn Socket::listen(Self, Int32) -> Unit raise Failure
+pub fn Socket::recv(Self, Int32) -> FixedArray[Byte] raise Failure
+pub fn Socket::recv_buffer(Self, FixedArray[Byte], flags? : Int32) -> Int64 raise Failure
+pub fn Socket::recv_from(Self, Int32) -> (FixedArray[Byte], SockaddrIn) raise Failure
+pub fn Socket::recv_from_buffer(Self, FixedArray[Byte], flags? : Int32) -> (Int64, SockaddrIn) raise Failure
+pub fn[Sendable : Sendable] Socket::send(Self, Sendable, flags? : Int32) -> Int64 raise Failure
+pub fn[S : SendToAble] Socket::send_to(Self, S, SockaddrIn, flags? : Int32) -> Int64 raise Failure
 
 pub(all) enum SocketType {
   SOCK_STREAM
@@ -65,4 +65,3 @@ pub impl SendToAble for Bytes
 trait Sendable
 pub impl Sendable for FixedArray[Byte]
 pub impl Sendable for Bytes
-

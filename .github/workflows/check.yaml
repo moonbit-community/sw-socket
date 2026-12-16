@@ -53,14 +53,10 @@ jobs:
         run: |
           ulimit -s 8176
 
-      - name: moon test
+      - name: Run native tests including documentation examples
         run: |
           moon test --target native
           moon test --target native --release
-
-      - name: moon test --doc
-        run: |
-          moon test --doc
 
   moon-json-format-check:
     runs-on: ubuntu-latest
